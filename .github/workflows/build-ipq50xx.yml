@@ -40,7 +40,8 @@ permissions:
 env:
   TARGET: qualcommax/ipq50xx
   RELEASE_PREFIX: ipq50xx
-  KEEP: "3"                      # releases and kmod directories to keep: current and the two before it
+  KEEP_RELEASES: "5"             # releases to keep: the current one and the four before it
+  KEEP_PAGES: "8"                # kmod repository directories on gh-pages (about 12 MB each)
   # What counts as one of these builds when pruning. Anchored, so older releases whose tag also
   # starts with "ipq50xx-" (ipq50xx-b3000-2026.09.07) are never touched.
   TAG_RE: '^ipq50xx-[0-9]{4}\.[0-9]{2}\.[0-9]{2}(-[0-9]+)?$'
@@ -92,7 +93,7 @@ jobs:
             echo "\`apk update && apk add kmod-<name>\` fetches them from this build's own repository,"
             echo "which the image already lists: \`${PAGES_BASE}/${tag}/<group>/packages.adb\`."
             echo "Kernel modules only install on an image from the same build, so a repository stays"
-            echo "online as long as its release does (the newest ${KEEP} builds)."
+            echo "online for the newest ${KEEP_PAGES} builds, past its release (the newest ${KEEP_RELEASES} are kept)."
             echo
             echo "| group | memory | boards |"
             echo "|---|---|---|"
@@ -344,12 +345,15 @@ jobs:
           # (the Archer AX53/AX58 v2), but install otherwise.
           names=(-name 'openwrt-*-squashfs-sysupgrade.bin'); sums='sysupgrade\.bin'
           # The H3C Magic boards install from the stock web UI with a factory image (one per
-          # stock model name on the RC3000s), in both groups.
+          # stock model name on the RC3000s), in both groups, and so does the Archer Air R5 v1
+          # (256m).
           names+=(-o -name 'openwrt-*-h3c_magic-*-squashfs-factory-*.bin')
           sums+='|h3c_magic-.*-squashfs-factory-.*\.bin'
           if [[ "$GROUP" == 256m ]]; then
             names+=(-o -name 'openwrt-*-xiaomi_mi-router-ax3000t-v2-initramfs-factory.ubi')
             sums+='|xiaomi_mi-router-ax3000t-v2-initramfs-factory\.ubi'
+            names+=(-o -name 'openwrt-*-tplink_archer-air-r5-v1-squashfs-factory.bin')
+            sums+='|tplink_archer-air-r5-v1-squashfs-factory\.bin'
           else
             names+=(-o -name 'openwrt-*-tplink_archer-ax55-v1-initramfs-factory.ubi')
             sums+='|tplink_archer-ax55-v1-initramfs-factory\.ubi'
@@ -418,9 +422,9 @@ jobs:
           for g in std 256m; do
             [[ -f "${TAG}/${g}/packages.adb" ]] || { echo "::error::${TAG}/${g} has no package index"; exit 1; }
           done
-          # keep the newest KEEP build directories; the tag is a date, so name order is time order
+          # keep the newest KEEP_PAGES build directories; the tag is a date, so name order is time order
           mapfile -t dirs < <(find . -maxdepth 1 -type d -printf '%f\n' | grep -E "$TAG_RE" | sort -r)
-          for old in "${dirs[@]:${KEEP}}"; do
+          for old in "${dirs[@]:${KEEP_PAGES}}"; do
             echo "prune $old"
             rm -rf "$old"
           done
@@ -430,9 +434,16 @@ jobs:
             echo "One directory per build of \`${GITHUB_REPOSITORY}\`, one subdirectory per memory group."
             echo "An image lists its own; kernel modules only install on an image from the same build."
             echo
+            # releases are pruned sooner than these directories: link only the ones still kept
+            n=0
             for t in $(find . -maxdepth 1 -type d -printf '%f\n' | grep -E "$TAG_RE" | sort -r); do
-              echo "- ${t}: [std](${t}/std/packages.adb), [256m](${t}/256m/packages.adb)," \
-                "[release](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${t})"
+              n=$((n + 1))
+              if (( n <= KEEP_RELEASES )); then
+                echo "- ${t}: [std](${t}/std/packages.adb), [256m](${t}/256m/packages.adb)," \
+                  "[release](https://github.com/${GITHUB_REPOSITORY}/releases/tag/${t})"
+              else
+                echo "- ${t}: [std](${t}/std/packages.adb), [256m](${t}/256m/packages.adb) (release removed)"
+              fi
             done
           } >index.md
           touch .nojekyll
@@ -472,7 +483,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --exclude-drafts --json tagName,publishedAt \
-            | jq -r --arg re "$TAG_RE" --argjson keep "$KEEP" \
+            | jq -r --arg re "$TAG_RE" --argjson keep "$KEEP_RELEASES" \
                 '[.[] | select(.tagName | test($re))] | sort_by(.publishedAt) | reverse | .[$keep:][] | .tagName' \
             | while read -r old; do
                 echo "delete release $old"
