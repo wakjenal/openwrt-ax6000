@@ -114,6 +114,23 @@ Phones that were on the 5 GHz network took between 1.5 minutes and more than 15 
 reboot that night, on the old image as well as on the new one, so their return time says nothing about an image.
 A test client under your control does.
 
+## Run on `ax6000-2026-10` (kuncy7 `49e4a70650` merged), 2026-12-23
+
+Image `r38898+1204-068b847a7b` (kernel 6.18.68, GCC 15, NSS firmware 12.5-210, feeds at their heads on 2026-12-22).
+Flashed directly from the running system, **without a RAM test and without a serial console**. T2–T5, the stress runs
+and the md5 comparison of the bootloader partitions were not done.
+
+| Test | Where it ran | Result |
+|---|---|---|
+| Flash | `sysupgrade -v`, config kept | ✅ same SSH host key; uci identical except the odhcpd defaults that changed upstream |
+| NAND ECC | flash | ✅ 4-bit on `ubi_kernel` and `rootfs`, `ecc_failures` 0 |
+| NSS | flash | ✅ `NSS.FW.12.5-210-MP.R`, `nss core 0 booted`, both GMACs on the firmware data plane |
+| Memory profile (`512m` set) | flash | ✅ both radios log `memory profile 512M (mem_profile parameter, 428 MB)`; MemAvailable 137 MB about 17 minutes after boot |
+| Load | flash, wired client | ✅ 843 and 858 Mbit/s cable → PPPoE; `accelerated_count` > 0 |
+| Wi-Fi 5 GHz (QCN9074) | flash, one 802.11ac 2x2 client | ✅ 569 and 572 Mbit/s WAN → client; 631 in a single run on the old image just before |
+| Wi-Fi 2.4 GHz (IPQ5018) | flash | ✅ up and serving clients; throughput not measured |
+| dmesg | flash | ✅ no `Oops`/`BUG`/`WARNING` 20 minutes after boot |
+
 ## Long-running / production checks
 
 **Long RAM test with production config, 2026-09-26 18:30–19:13 UTC** (this is the run

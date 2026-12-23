@@ -7,10 +7,10 @@ Maintained by Augusto Amaral.
 ## What this branch is
 
 - **Base:** OpenWrt `main` (kernel 6.18) plus the IPQ5018 NSS layer from kuncy7's `openwrt-nss-edma`, branch
-  `c3po-tag-8021q`. This branch (`ax6000-2026-10`) tracks that tree by merge; it is at commit `092adebb06`
-  (2026-11-20; OpenWrt `main` merged on 2026-11-18; kernel 6.18.60).
+  `c3po-tag-8021q`. This branch (`ax6000-2026-10`) tracks that tree by merge; it is at commit `49e4a70650`
+  (2026-12-22; OpenWrt `main` merged on 2026-12-21; kernel 6.18.68, GCC 15).
 - **Feed:** `nss-packages` (kuncy7), branch `ipq50xx-rebase`, the companion feed for `c3po-tag-8021q`. Pin it to a
-  commit before a release build. The image in flash uses `be1d4f5` (branch head on 2026-11-22) and NSS firmware
+  commit before a release build. The image in flash uses `d52b55b` (branch head on 2026-12-22) and NSS firmware
   12.5-210; since 2026-11-20 the image carries 12.2-156 as well and `nss.general.firmware` picks the line at boot.
 - **Previous branch:** `ax6000` (kuncy7 `87cfd3190e`, kernel 6.18.52, firmware 12.2) is kept as an archive. kuncy7
   rewrote `c3po-tag-8021q` on 2026-10-10 (his backup: `c3po-tag-8021q-pre-sync-20261010`), so the old branch cannot
@@ -38,18 +38,18 @@ matching kernel module) install from the official OpenWrt repository normally.
 
 | Area | Status | Measured |
 |---|---|---|
-| Cable → PPPoE, accelerated | ✅ | 721.0 / 722.7 Mbit/s (RAM) and 721.6 / 728.1 Mbit/s (flash) on this branch, 2026-11-22; 722.8–729.2 on 2026-10-19; 711–729 Mbit/s over 15 runs on the previous branch; see `docs/testing.md` |
+| Cable → PPPoE, accelerated | ✅ | 843 / 858 Mbit/s (flash), 2026-12-23, another wired client than in the earlier runs, so not comparable with them; 721.0 / 722.7 Mbit/s (RAM) and 721.6 / 728.1 Mbit/s (flash) on this branch, 2026-11-22; 722.8–729.2 on 2026-10-19; 711–729 Mbit/s over 15 runs on the previous branch; see `docs/testing.md` |
 | Wi-Fi, 2.4 GHz, NSS offload | ✅ | 2026-11-22, one 802.11ac 2x2 client, HT20 MCS15: 68 Mbit/s WAN → client with the router CPU 86 % idle |
 | Wi-Fi, 5 GHz, NSS offload | ✅ | 2026-11-22, same client, VHT80 MCS9: 635 Mbit/s WAN → client with the router CPU 90 % idle; 557 Mbit/s iperf3 to the router itself |
-| Trunk-bounce fix | ✅ upstream in kuncy7's tree since 2026-09-27 (PR #14); T2–T5 and both stress runs pass on this branch | see `docs/trunk-bounce-fix.md` and `docs/testing.md` |
-| This branch (`ax6000-2026-10`) | ✅ in flash since 2026-11-22 07:46 UTC (`r37771+1126-e00f5fc4ab`, kuncy7 `092adebb06`); before that `r37761+8-9e82f2b3a2` from 2026-10-19 | RAM test with the full production config, then flash; see `docs/testing.md` § 2026-11-22 |
+| Trunk-bounce fix | ✅ upstream in kuncy7's tree since 2026-09-27 (PR #14); T2–T5 and both stress runs passed on this branch on 2026-11-22, not repeated on the 2026-12-22 image | see `docs/trunk-bounce-fix.md` and `docs/testing.md` |
+| This branch (`ax6000-2026-10`) | ✅ in flash since 2026-12-23 02:54 UTC (`r38898+1204-068b847a7b`, kuncy7 `49e4a70650`); before that `r37771+1126-e00f5fc4ab` from 2026-11-22 | flashed directly, no RAM test this time; see `docs/testing.md` § 2026-12-23 |
 | Everything else | — | see `docs/testing.md` § Not tested for the full list (IPv6 offload, long-term stability, cable unplug/replug under firmware control, SQM, other boards, …) |
 
 **NAND ECC:** this unit has the ESMT F50D1G41LB SPI-NAND (64-byte OOB), which the vendor bootloader runs with 4-bit
-ECC. Since 2026-09-27 (`88d3c30f18`, openwrt#24959) OpenWrt `main` forces 8-bit ECC in the AX6000 device tree, which
-suits the GigaDevice variant (128-byte OOB) but not this one. kuncy7's tree removes the forced value and picks the
-strength from the OOB size (`cf933e6b8f`, patch `0422`; it logs nothing about it). Do not flash this unit with a plain
-OpenWrt `main` image built after 2026-09-27. On any new image, booted from RAM, check that the fixed bootloader
+ECC. From 2026-09-27 (`88d3c30f18`, openwrt#24959) to 2026-12-09 (`32a7931017`, openwrt#24763) OpenWrt `main` forced
+8-bit ECC in the AX6000 device tree, which suits the GigaDevice variant (128-byte OOB) but not this one. Do not flash
+this unit with a plain OpenWrt `main` image from that period. Since `32a7931017` `main` picks the strength from the OOB
+size, as kuncy7's tree already did (patch `0422`; it logs nothing about it). On any new image, booted from RAM, check that the fixed bootloader
 partitions (`mtd0`–`mtd9`, `mtd11`–`mtd13`) read back with the same md5 as under the running image, that
 `/sys/class/mtd/mtd*/ecc_failures` stays 0, and that dmesg has no new ECC/UBI read errors. Wrong ECC strength cannot
 decode those pages. `cat /sys/class/mtd/mtd0/ecc_strength` alone is not proof: the older driver reported `1` (the
