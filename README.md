@@ -9,13 +9,13 @@ The original OpenWrt README is kept as [`README.openwrt.md`](README.openwrt.md).
 
 | Branch | Commit | Contents |
 |---|---|---|
-| `main` (default) | `83e6860` | OpenWrt `main` base — standalone build without NSS, full LuCI (335 packages) |
-| `standalone` | `83e6860` | Same as `main`, working branch for the standalone build |
+| `main` (default) | branch head | OpenWrt `main` base — standalone build without NSS, full LuCI (335 packages) |
+| `standalone` | branch head | Same as `main`, working branch for the standalone build |
 | `ax6000-2026-10` | `eb3f8a4` | kuncy7/openwrt-nss-edma `c3po-tag-8021q` @ `49e4a70650` + OpenWrt main (now 6.18.68) — NSS build for the AX6000, with notes and tools in `ax6000/` |
 
 ## Releases
 
-| Tag | Build | Commit |
+| Tag | Build | Build commit |
 |---|---|---|
 | [`ax6000-2026-10-r0-d7db097`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-2026-10-r0-d7db097) | NSS (`ax6000-2026-10`) | `d7db097` |
 | [`ax6000-standalone-r0-1a0bec5`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-standalone-r0-1a0bec5) | Standalone, no NSS, full LuCI | `1a0bec5` |
@@ -34,4 +34,4 @@ config.buildinfo, feeds.buildinfo, version.buildinfo, sha256sums.
 
 This Xiaomi AX6000 unit uses ESMT F50D1G41LB SPI-NAND (64-byte OOB) with
 4-bit ECC. Do not flash a plain OpenWrt `main` image from between 2026-09-27
-and 2026-12-09 (8-bit ECC forcing). See `ax6000/README.md` for full details.
+and 2026-12-09 (8-bit ECC forcing). See `ax6000/README.md` (on branch `ax6000-2026-10`) for full details.
