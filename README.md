@@ -1,108 +1,37 @@
-![OpenWrt logo](include/logo.png)
+# wakjenal/openwrt-ax6000
 
-OpenWrt Project is a Linux operating system targeting embedded devices. Instead
-of trying to create a single, static firmware, OpenWrt provides a fully
-writable filesystem with package management. This frees you from the
-application selection and configuration provided by the vendor and allows you
-to customize the device through the use of packages to suit any application.
-For developers, OpenWrt is the framework to build an application without having
-to build a complete firmware around it; for users this means the ability for
-full customization, to use the device in ways never envisioned.
+OpenWrt untuk **Xiaomi AX6000 (IPQ5018)** — dua build berasingan:
+build NSS (hardware offload) dan build standalone biasa (tanpa NSS, LuCI penuh).
 
-Sunshine!
+README OpenWrt asal disimpan sebagai [`README.openwrt.md`](README.openwrt.md).
 
-## Download
+## Branch
 
-Built firmware images are available for many architectures and come with a
-package selection to be used as WiFi home router. To quickly find a factory
-image usable to migrate from a vendor stock firmware to OpenWrt, try the
-*Firmware Selector*.
+| Branch | Commit | Isi |
+|---|---|---|
+| `main` (default) | `1a0bec5` | OpenWrt `main` asas — build standalone tanpa NSS, LuCI penuh (335 pakej) |
+| `standalone` | `1a0bec5` | Sama dengan `main`, branch kerja untuk build standalone |
+| `ax6000-2026-10` | `d7db097` | kuncy7/openwrt-nss-edma `c3po-tag-8021q` @ `49e4a70650` + OpenWrt main (kini 6.18.68) — build NSS untuk AX6000, dengan nota & tools di `ax6000/` |
 
-* [OpenWrt Firmware Selector](https://firmware-selector.openwrt.org/)
+## Release
 
-If your device is supported, please follow the **Info** link to see install
-instructions or consult the support resources listed below.
+| Tag | Build | Commit |
+|---|---|---|
+| [`ax6000-2026-10-r0-d7db097`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-2026-10-r0-d7db097) | NSS (`ax6000-2026-10`) | `d7db097` |
+| [`ax6000-standalone-r0-1a0bec5`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-standalone-r0-1a0bec5) | Standalone tanpa NSS, LuCI penuh | `1a0bec5` |
 
-##
+Setiap release ada: sysupgrade, factory.ubi, initramfs, manifest, profiles.json,
+config.buildinfo, feeds.buildinfo, version.buildinfo, sha256sums.
 
-An advanced user may require additional or specific package. (Toolchain, SDK, ...) For everything else than simple firmware download, try the wiki download page:
+## Source
 
-* [OpenWrt Wiki Download](https://openwrt.org/downloads)
+- NSS tree: [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma), branch `c3po-tag-8021q`
+- Feed NSS: [kuncy7/nss-packages](https://github.com/kuncy7/nss-packages), branch `ipq50xx-rebase`
+- Fork asal AX6000: [AugustoAmaral/openwrt](https://github.com/AugustoAmaral/openwrt), branch `ax6000-2026-10`
+- OpenWrt: [openwrt/openwrt](https://github.com/openwrt/openwrt)
 
-## Development
+## Nota penting
 
-To build your own firmware you need a GNU/Linux, BSD or macOS system (case
-sensitive filesystem required). Cygwin is unsupported because of the lack of a
-case sensitive file system.
-
-### Requirements
-
-You need the following tools to compile OpenWrt, the package names vary between
-distributions. A complete list with distribution specific packages is found in
-the [Build System Setup](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem)
-documentation.
-
-```
-binutils bzip2 diff find flex gawk gcc-6+ getopt grep install libc-dev libz-dev
-make4.1+ perl python3.8+ rsync subversion unzip which
-```
-
-### Quickstart
-
-1. Run `./scripts/feeds update -a` to obtain all the latest package definitions
-   defined in feeds.conf / feeds.conf.default
-
-2. Run `./scripts/feeds install -a` to install symlinks for all obtained
-   packages into package/feeds/
-
-3. Run `make menuconfig` to select your preferred configuration for the
-   toolchain, target system & firmware packages.
-
-4. Run `make` to build your firmware. This will download all sources, build the
-   cross-compile toolchain and then cross-compile the GNU/Linux kernel & all chosen
-   applications for your target system.
-
-### Related Repositories
-
-The main repository uses multiple sub-repositories to manage packages of
-different categories. All packages are installed via the OpenWrt package
-manager called `opkg`. If you're looking to develop the web interface or port
-packages to OpenWrt, please find the fitting repository below.
-
-* [LuCI Web Interface](https://github.com/openwrt/luci): Modern and modular
-  interface to control the device via a web browser.
-
-* [OpenWrt Packages](https://github.com/openwrt/packages): Community repository
-  of ported packages.
-
-* [OpenWrt Routing](https://github.com/openwrt/routing): Packages specifically
-  focused on (mesh) routing.
-
-* [OpenWrt Video](https://github.com/openwrt/video): Packages specifically
-  focused on display servers and clients (Xorg and Wayland).
-
-## Support Information
-
-For a list of supported devices see the [OpenWrt Hardware Database](https://openwrt.org/supported_devices)
-
-### Documentation
-
-* [Quick Start Guide](https://openwrt.org/docs/guide-quick-start/start)
-* [User Guide](https://openwrt.org/docs/guide-user/start)
-* [Developer Documentation](https://openwrt.org/docs/guide-developer/start)
-* [Technical Reference](https://openwrt.org/docs/techref/start)
-
-### Support Community
-
-* [Forum](https://forum.openwrt.org): For usage, projects, discussions and hardware advise.
-* [Support Chat](https://webchat.oftc.net/#openwrt): Channel `#openwrt` on **oftc.net**.
-
-### Developer Community
-
-* [Bug Reports](https://bugs.openwrt.org): Report bugs in OpenWrt
-* [Dev Mailing List](https://lists.openwrt.org/mailman/listinfo/openwrt-devel): Send patches
-* [Dev Chat](https://webchat.oftc.net/#openwrt-devel): Channel `#openwrt-devel` on **oftc.net**.
-
-## License
-
-OpenWrt is licensed under GPL-2.0
+Unit Xiaomi AX6000 ini menggunakan ESMT F50D1G41LB SPI-NAND (64-byte OOB) dengan
+4-bit ECC. Jangan flash image OpenWrt `main` biasa dari tempoh 2026-09-27 hingga
+2026-12-09 (8-bit ECC forcing). Lihat `ax6000/README.md` untuk butiran penuh.
