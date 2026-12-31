@@ -1,37 +1,37 @@
 # wakjenal/openwrt-ax6000
 
-OpenWrt untuk **Xiaomi AX6000 (IPQ5018)** — dua build berasingan:
-build NSS (hardware offload) dan build standalone biasa (tanpa NSS, LuCI penuh).
+OpenWrt for the **Xiaomi AX6000 (IPQ5018)** — two separate builds:
+an NSS (hardware offload) build and a plain standalone build (no NSS, full LuCI).
 
-README OpenWrt asal disimpan sebagai [`README.openwrt.md`](README.openwrt.md).
+The original OpenWrt README is kept as [`README.openwrt.md`](README.openwrt.md).
 
-## Branch
+## Branches
 
-| Branch | Commit | Isi |
+| Branch | Commit | Contents |
 |---|---|---|
-| `main` (default) | `1a0bec5` | OpenWrt `main` asas — build standalone tanpa NSS, LuCI penuh (335 pakej) |
-| `standalone` | `1a0bec5` | Sama dengan `main`, branch kerja untuk build standalone |
-| `ax6000-2026-10` | `d7db097` | kuncy7/openwrt-nss-edma `c3po-tag-8021q` @ `49e4a70650` + OpenWrt main (kini 6.18.68) — build NSS untuk AX6000, dengan nota & tools di `ax6000/` |
+| `main` (default) | `83e6860` | OpenWrt `main` base — standalone build without NSS, full LuCI (335 packages) |
+| `standalone` | `83e6860` | Same as `main`, working branch for the standalone build |
+| `ax6000-2026-10` | `eb3f8a4` | kuncy7/openwrt-nss-edma `c3po-tag-8021q` @ `49e4a70650` + OpenWrt main (now 6.18.68) — NSS build for the AX6000, with notes and tools in `ax6000/` |
 
-## Release
+## Releases
 
 | Tag | Build | Commit |
 |---|---|---|
 | [`ax6000-2026-10-r0-d7db097`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-2026-10-r0-d7db097) | NSS (`ax6000-2026-10`) | `d7db097` |
-| [`ax6000-standalone-r0-1a0bec5`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-standalone-r0-1a0bec5) | Standalone tanpa NSS, LuCI penuh | `1a0bec5` |
+| [`ax6000-standalone-r0-1a0bec5`](https://github.com/wakjenal/openwrt-ax6000/releases/tag/ax6000-standalone-r0-1a0bec5) | Standalone, no NSS, full LuCI | `1a0bec5` |
 
-Setiap release ada: sysupgrade, factory.ubi, initramfs, manifest, profiles.json,
+Each release includes: sysupgrade, factory.ubi, initramfs, manifest, profiles.json,
 config.buildinfo, feeds.buildinfo, version.buildinfo, sha256sums.
 
-## Source
+## Sources
 
 - NSS tree: [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma), branch `c3po-tag-8021q`
-- Feed NSS: [kuncy7/nss-packages](https://github.com/kuncy7/nss-packages), branch `ipq50xx-rebase`
-- Fork asal AX6000: [AugustoAmaral/openwrt](https://github.com/AugustoAmaral/openwrt), branch `ax6000-2026-10`
+- NSS feed: [kuncy7/nss-packages](https://github.com/kuncy7/nss-packages), branch `ipq50xx-rebase`
+- Original AX6000 fork: [AugustoAmaral/openwrt](https://github.com/AugustoAmaral/openwrt), branch `ax6000-2026-10`
 - OpenWrt: [openwrt/openwrt](https://github.com/openwrt/openwrt)
 
-## Nota penting
+## Important note
 
-Unit Xiaomi AX6000 ini menggunakan ESMT F50D1G41LB SPI-NAND (64-byte OOB) dengan
-4-bit ECC. Jangan flash image OpenWrt `main` biasa dari tempoh 2026-09-27 hingga
-2026-12-09 (8-bit ECC forcing). Lihat `ax6000/README.md` untuk butiran penuh.
+This Xiaomi AX6000 unit uses ESMT F50D1G41LB SPI-NAND (64-byte OOB) with
+4-bit ECC. Do not flash a plain OpenWrt `main` image from between 2026-09-27
+and 2026-12-09 (8-bit ECC forcing). See `ax6000/README.md` for full details.
